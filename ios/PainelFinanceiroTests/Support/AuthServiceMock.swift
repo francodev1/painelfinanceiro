@@ -1,7 +1,11 @@
 import Foundation
 @testable import PainelFinanceiro
 
-final class AuthServiceMock: AuthServicing {
+// @unchecked Sendable: this mock is only ever created and used from @MainActor
+// test methods (never truly shared across concurrent isolation domains). The
+// annotation is required so Swift 6 strict concurrency allows AuthStateTests
+// to call async AuthServicing methods directly on the concrete mock type.
+final class AuthServiceMock: AuthServicing, @unchecked Sendable {
     private(set) var signInCalls: [(email: String, password: String)] = []
     private(set) var signUpCalls: [(email: String, password: String)] = []
     private(set) var signOutCallCount = 0
