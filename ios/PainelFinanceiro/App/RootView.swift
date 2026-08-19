@@ -19,7 +19,7 @@ struct RootView: View {
                 NavigationStack {
                     VStack {
                         LoginView(authService: authService)
-                        Button(showSignUp ? "" : "Criar conta") { showSignUp = true }
+                        Button("Criar conta") { showSignUp = true }
                     }
                     .navigationDestination(isPresented: $showSignUp) {
                         SignUpView(authService: authService)
