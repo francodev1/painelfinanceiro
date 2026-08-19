@@ -29,9 +29,12 @@ final class TransactionRepositoryMockTests: XCTestCase {
     func test_deleteTransaction_recordsCall() async throws {
         let mock = TransactionRepositoryMock()
         let id = UUID()
+        let householdId = UUID()
 
-        try await mock.deleteTransaction(id: id)
+        try await mock.deleteTransaction(id: id, householdId: householdId)
 
-        XCTAssertEqual(mock.deleteCalls, [id])
+        XCTAssertEqual(mock.deleteCalls.count, 1)
+        XCTAssertEqual(mock.deleteCalls.first?.id, id)
+        XCTAssertEqual(mock.deleteCalls.first?.householdId, householdId)
     }
 }

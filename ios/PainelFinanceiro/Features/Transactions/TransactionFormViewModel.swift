@@ -50,7 +50,7 @@ final class TransactionFormViewModel {
         do {
             if let editingId {
                 try await repository.updateTransaction(
-                    id: editingId, date: date, description: descriptionText, category: category,
+                    id: editingId, householdId: householdId, date: date, description: descriptionText, category: category,
                     paymentMethod: paymentMethod, type: type, value: value
                 )
             } else {

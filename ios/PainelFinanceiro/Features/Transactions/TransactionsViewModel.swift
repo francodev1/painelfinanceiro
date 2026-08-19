@@ -61,7 +61,7 @@ final class TransactionsViewModel {
 
     func togglePaid(_ transaction: Transaction) async {
         do {
-            try await repository.setPaid(id: transaction.id, paid: !transaction.paid)
+            try await repository.setPaid(id: transaction.id, householdId: householdId, paid: !transaction.paid)
             await load()
         } catch {
             errorMessage = AuthErrorMapper.message(for: error)
@@ -70,7 +70,7 @@ final class TransactionsViewModel {
 
     func delete(_ transaction: Transaction) async {
         do {
-            try await repository.deleteTransaction(id: transaction.id)
+            try await repository.deleteTransaction(id: transaction.id, householdId: householdId)
             await load()
         } catch {
             errorMessage = AuthErrorMapper.message(for: error)

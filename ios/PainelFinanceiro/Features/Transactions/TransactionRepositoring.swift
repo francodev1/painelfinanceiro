@@ -4,9 +4,9 @@ import Supabase
 protocol TransactionRepositoring: Sendable {
     func fetchTransactions(householdId: UUID, from: String, to: String) async throws -> [Transaction]
     func createTransaction(householdId: UUID, createdBy: UUID, date: String, description: String, category: String, paymentMethod: String, type: TransactionType, value: Double) async throws -> Transaction
-    func updateTransaction(id: UUID, date: String, description: String, category: String, paymentMethod: String, type: TransactionType, value: Double) async throws
-    func setPaid(id: UUID, paid: Bool) async throws
-    func deleteTransaction(id: UUID) async throws
+    func updateTransaction(id: UUID, householdId: UUID, date: String, description: String, category: String, paymentMethod: String, type: TransactionType, value: Double) async throws
+    func setPaid(id: UUID, householdId: UUID, paid: Bool) async throws
+    func deleteTransaction(id: UUID, householdId: UUID) async throws
 }
 
 private struct TransactionInsert: Encodable {
@@ -77,16 +77,25 @@ final class LiveTransactionRepository: TransactionRepositoring {
             .value
     }
 
-    func updateTransaction(id: UUID, date: String, description: String, category: String, paymentMethod: String, type: TransactionType, value: Double) async throws {
+    func updateTransaction(id: UUID, householdId: UUID, date: String, description: String, category: String, paymentMethod: String, type: TransactionType, value: Double) async throws {
         let update = TransactionUpdate(date: date, description: description, category: category, paymentMethod: paymentMethod, type: type, value: value)
-        try await client.from("transactions").update(update).eq("id", value: id).execute()
+        try await client.from("transactions").update(update)
+            .eq("id", value: id)
+            .eq("household_id", value: householdId)
+            .execute()
     }
 
-    func setPaid(id: UUID, paid: Bool) async throws {
-        try await client.from("transactions").update(["paid": paid]).eq("id", value: id).execute()
+    func setPaid(id: UUID, householdId: UUID, paid: Bool) async throws {
+        try await client.from("transactions").update(["paid": paid])
+            .eq("id", value: id)
+            .eq("household_id", value: householdId)
+            .execute()
     }
 
-    func deleteTransaction(id: UUID) async throws {
-        try await client.from("transactions").delete().eq("id", value: id).execute()
+    func deleteTransaction(id: UUID, householdId: UUID) async throws {
+        try await client.from("transactions").delete()
+            .eq("id", value: id)
+            .eq("household_id", value: householdId)
+            .execute()
     }
 }

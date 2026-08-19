@@ -19,8 +19,9 @@ final class TransactionFormViewModelTests: XCTestCase {
 
     func test_save_editMode_success_callsUpdateTransaction() async {
         let mock = TransactionRepositoryMock()
-        let existing = Transaction(id: UUID(), householdId: UUID(), date: "2026-08-01", description: "Antigo", category: "Outros", paymentMethod: "Pix", type: .variable, value: 10, paid: false, createdBy: nil, createdAt: "")
-        let viewModel = TransactionFormViewModel(repository: mock, householdId: UUID(), userId: UUID(), editing: existing, defaultDate: "2026-08-01")
+        let householdId = UUID()
+        let existing = Transaction(id: UUID(), householdId: householdId, date: "2026-08-01", description: "Antigo", category: "Outros", paymentMethod: "Pix", type: .variable, value: 10, paid: false, createdBy: nil, createdAt: "")
+        let viewModel = TransactionFormViewModel(repository: mock, householdId: householdId, userId: UUID(), editing: existing, defaultDate: "2026-08-01")
         viewModel.descriptionText = "Atualizado"
         viewModel.valueText = "200"
 
@@ -28,6 +29,7 @@ final class TransactionFormViewModelTests: XCTestCase {
 
         XCTAssertTrue(success)
         XCTAssertEqual(mock.updateCalls.first?.id, existing.id)
+        XCTAssertEqual(mock.updateCalls.first?.householdId, householdId)
         XCTAssertEqual(mock.updateCalls.first?.description, "Atualizado")
         XCTAssertTrue(mock.createCalls.isEmpty)
     }

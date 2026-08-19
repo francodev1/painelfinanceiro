@@ -66,12 +66,14 @@ final class TransactionsViewModelTests: XCTestCase {
         let mock = TransactionRepositoryMock()
         let transaction = makeTransaction(description: "Mercado", category: "Alimentação")
         mock.transactionsToReturn = [transaction]
-        let viewModel = TransactionsViewModel(householdId: UUID(), month: "2026-08", repository: mock)
+        let householdId = UUID()
+        let viewModel = TransactionsViewModel(householdId: householdId, month: "2026-08", repository: mock)
         await viewModel.load()
 
         await viewModel.togglePaid(transaction)
 
         XCTAssertEqual(mock.setPaidCalls.first?.id, transaction.id)
+        XCTAssertEqual(mock.setPaidCalls.first?.householdId, householdId)
         XCTAssertEqual(mock.setPaidCalls.first?.paid, true)
         XCTAssertEqual(mock.fetchCalls.count, 2)
     }
@@ -80,12 +82,15 @@ final class TransactionsViewModelTests: XCTestCase {
         let mock = TransactionRepositoryMock()
         let transaction = makeTransaction(description: "Mercado", category: "Alimentação")
         mock.transactionsToReturn = [transaction]
-        let viewModel = TransactionsViewModel(householdId: UUID(), month: "2026-08", repository: mock)
+        let householdId = UUID()
+        let viewModel = TransactionsViewModel(householdId: householdId, month: "2026-08", repository: mock)
         await viewModel.load()
 
         await viewModel.delete(transaction)
 
-        XCTAssertEqual(mock.deleteCalls, [transaction.id])
+        XCTAssertEqual(mock.deleteCalls.count, 1)
+        XCTAssertEqual(mock.deleteCalls.first?.id, transaction.id)
+        XCTAssertEqual(mock.deleteCalls.first?.householdId, householdId)
         XCTAssertEqual(mock.fetchCalls.count, 2)
     }
 }
