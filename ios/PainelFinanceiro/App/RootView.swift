@@ -32,11 +32,15 @@ struct RootView: View {
                     CreateHouseholdView(
                         repository: householdRepository,
                         ownerID: authState.currentUser?.id ?? UUID(),
-                        onSuccess: { _ in householdStatus = .exists }
+                        onSuccess: { household in householdStatus = .exists(householdId: household.id) }
                     )
                 }
             case .main:
-                MainTabView(authState: authState)
+                if case .exists(let householdId) = householdStatus, let userId = authState.currentUser?.id {
+                    MainTabView(authState: authState, householdId: householdId, userId: userId)
+                } else {
+                    ProgressView()
+                }
             }
         }
         .task(id: authState.currentUser) {
@@ -55,7 +59,11 @@ struct RootView: View {
         householdStatus = .unknown
         do {
             let membership = try await householdRepository.fetchMembership(userID: userID)
-            householdStatus = membership != nil ? .exists : .none
+            if let membership {
+                householdStatus = .exists(householdId: membership.householdId)
+            } else {
+                householdStatus = .none
+            }
         } catch {
             // Erro (offline, token expirado, 5xx) nunca vira "não tem household":
             // isso mandaria um usuário existente para o onboarding criar um

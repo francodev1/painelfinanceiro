@@ -2,8 +2,12 @@ import SwiftUI
 
 struct MainTabView: View {
     let authState: AuthState
+    let householdId: UUID
+    let userId: UUID
     @State private var selection: TabSelection = .dashboard
     @State private var showAddSheet = false
+    private let transactionRepository: TransactionRepositoring = LiveTransactionRepository()
+    private let dashboardRepository: DashboardRepositoring = LiveDashboardRepository()
 
     var body: some View {
         TabView(selection: Binding(
@@ -17,13 +21,13 @@ struct MainTabView: View {
             }
         )) {
             NavigationStack {
-                PlaceholderScreen(title: "Visão Geral", systemImage: "chart.pie")
+                DashboardView(householdId: householdId, transactionRepository: transactionRepository, dashboardRepository: dashboardRepository)
             }
             .tabItem { Label("Visão Geral", systemImage: "chart.pie") }
             .tag(TabSelection.dashboard)
 
             NavigationStack {
-                PlaceholderScreen(title: "Lançamentos", systemImage: "list.bullet")
+                TransactionsView(householdId: householdId, userId: userId, repository: transactionRepository)
             }
             .tabItem { Label("Lançamentos", systemImage: "list.bullet") }
             .tag(TabSelection.transactions)
@@ -55,9 +59,7 @@ struct MainTabView: View {
         }
         .tint(Color.appInk)
         .sheet(isPresented: $showAddSheet) {
-            NavigationStack {
-                PlaceholderScreen(title: "Adicionar", systemImage: "plus.circle")
-            }
+            TransactionFormView(repository: transactionRepository, householdId: householdId, userId: userId, defaultDate: "\(MonthFormat.currentMonth())-01") {}
         }
     }
 }

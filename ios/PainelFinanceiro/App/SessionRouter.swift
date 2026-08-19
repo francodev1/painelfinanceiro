@@ -1,3 +1,5 @@
+import Foundation
+
 /// Três estados possíveis do household do usuário autenticado.
 ///
 /// `unknown` existe para nunca confundir "ainda não sei" (fetch em voo,
@@ -7,7 +9,7 @@
 enum HouseholdStatus: Equatable {
     case unknown
     case none
-    case exists
+    case exists(householdId: UUID)
 }
 
 enum RootDestination: Equatable {

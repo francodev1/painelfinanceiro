@@ -18,7 +18,7 @@ final class SessionRouterTests: XCTestCase {
 
     func test_notAuthenticated_existingHousehold_stillGoesToLogin() {
         XCTAssertEqual(
-            SessionRouter.destination(isAuthenticated: false, householdStatus: .exists),
+            SessionRouter.destination(isAuthenticated: false, householdStatus: .exists(householdId: UUID())),
             .login
         )
     }
@@ -39,7 +39,7 @@ final class SessionRouterTests: XCTestCase {
 
     func test_authenticated_existingHousehold_goesToMain() {
         XCTAssertEqual(
-            SessionRouter.destination(isAuthenticated: true, householdStatus: .exists),
+            SessionRouter.destination(isAuthenticated: true, householdStatus: .exists(householdId: UUID())),
             .main
         )
     }
