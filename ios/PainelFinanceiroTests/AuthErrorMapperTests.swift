@@ -1,3 +1,4 @@
+import Foundation
 import XCTest
 @testable import PainelFinanceiro
 
@@ -15,6 +16,29 @@ final class AuthErrorMapperTests: XCTestCase {
     func test_networkError_mapsToPortugueseMessage() {
         let message = AuthErrorMapper.message(for: StubError(errorDescription: "The network connection was lost"))
         XCTAssertEqual(message, "Sem conexão com a internet. Tente novamente.")
+    }
+
+    func test_notConnectedToInternetURLError_mapsToPortugueseMessage() {
+        let message = AuthErrorMapper.message(for: URLError(.notConnectedToInternet))
+        XCTAssertEqual(message, "Sem conexão com a internet. Tente novamente.")
+    }
+
+    func test_timedOutURLError_mapsToPortugueseMessage() {
+        let message = AuthErrorMapper.message(for: URLError(.timedOut))
+        XCTAssertEqual(message, "Sem conexão com a internet. Tente novamente.")
+    }
+
+    func test_nonConnectivityURLError_doesNotMapToNetworkMessage() {
+        let message = AuthErrorMapper.message(for: URLError(.badServerResponse))
+        XCTAssertNotEqual(message, "Sem conexão com a internet. Tente novamente.")
+        XCTAssertFalse(message.isEmpty)
+    }
+
+    func test_shortPassword_mapsToPortugueseMessage() {
+        let message = AuthErrorMapper.message(
+            for: StubError(errorDescription: "Password should be at least 6 characters")
+        )
+        XCTAssertEqual(message, "A senha precisa ter pelo menos 6 caracteres.")
     }
 
     func test_unknownError_fallsBackToOriginalDescription() {
