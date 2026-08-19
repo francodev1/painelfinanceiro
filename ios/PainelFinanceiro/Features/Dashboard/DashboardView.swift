@@ -74,10 +74,14 @@ struct DashboardView: View {
                 if !viewModel.summary.byCategory.isEmpty {
                     VStack(alignment: .leading) {
                         Text("Gastos por categoria").font(AppTypography.serif(size: 16))
-                        Chart(Array(viewModel.summary.byCategory.enumerated()), id: \.offset) { index, item in
+                        Chart(viewModel.summary.byCategory, id: \.name) { item in
                             SectorMark(angle: .value("Valor", item.value))
-                                .foregroundStyle(CategoryColors.color(at: index))
+                                .foregroundStyle(by: .value("Categoria", item.name))
                         }
+                        .chartForegroundStyleScale(
+                            domain: viewModel.summary.byCategory.map(\.name),
+                            range: viewModel.summary.byCategory.indices.map { CategoryColors.color(at: $0) }
+                        )
                         .frame(height: 180)
                     }
                     .modifier(CardContainer())
@@ -86,7 +90,7 @@ struct DashboardView: View {
                 VStack(alignment: .leading) {
                     Text("Últimos 6 meses").font(AppTypography.serif(size: 16))
                     Chart(viewModel.summary.last6, id: \.month) { item in
-                        BarMark(x: .value("Mês", MonthFormat.label(for: item.month)), y: .value("Total", item.value))
+                        BarMark(x: .value("Mês", MonthFormat.shortLabel(for: item.month)), y: .value("Total", item.value))
                             .foregroundStyle(Color.appInk)
                     }
                     .frame(height: 160)

@@ -7,6 +7,12 @@ final class MonthFormatTests: XCTestCase {
         XCTAssertEqual(MonthFormat.label(for: "2026-01"), "Janeiro de 2026")
     }
 
+    func test_shortLabel_abbreviatesMonthToThreeLetters() {
+        XCTAssertEqual(MonthFormat.shortLabel(for: "2026-08"), "Ago")
+        XCTAssertEqual(MonthFormat.shortLabel(for: "2026-01"), "Jan")
+        XCTAssertEqual(MonthFormat.shortLabel(for: "2026-03"), "Mar")
+    }
+
     func test_today_returnsUTCCalendarDateString() {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = TimeZone(identifier: "UTC")!

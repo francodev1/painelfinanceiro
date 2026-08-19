@@ -26,6 +26,14 @@ enum MonthFormat {
         return String(format: "%04d-%02d-%02d", year, month, day)
     }
 
+    /// Three-letter month abbreviation ("Ago") for tight axis labels, where the
+    /// full `label(for:)` form would collide at iPhone chart widths.
+    static func shortLabel(for ym: String) -> String {
+        let full = label(for: ym)
+        guard let firstWord = full.split(separator: " ").first else { return full }
+        return String(firstWord.prefix(3))
+    }
+
     static func currentMonth() -> String {
         let now = Date()
         let calendar = Calendar(identifier: .gregorian)
