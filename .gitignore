@@ -34,3 +34,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# iOS
+ios/*.xcodeproj/
+ios/Config/Secrets.xcconfig
+ios/.build/

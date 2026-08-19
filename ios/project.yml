@@ -1,0 +1,53 @@
+name: PainelFinanceiro
+options:
+  bundleIdPrefix: com.painelfinanceiro
+  deploymentTarget:
+    iOS: "17.0"
+configFiles:
+  Debug: Config/Secrets.xcconfig
+  Release: Config/Secrets.xcconfig
+packages:
+  Supabase:
+    url: https://github.com/supabase/supabase-swift
+    from: 2.0.0
+targets:
+  PainelFinanceiro:
+    type: application
+    platform: iOS
+    sources:
+      - PainelFinanceiro
+    info:
+      path: PainelFinanceiro/Info.plist
+      properties:
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        SUPABASE_URL: $(SUPABASE_URL)
+        SUPABASE_ANON_KEY: $(SUPABASE_ANON_KEY)
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.painelfinanceiro.app
+        SWIFT_VERSION: "6.0"
+    dependencies:
+      - package: Supabase
+        product: Supabase
+  PainelFinanceiroTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - PainelFinanceiroTests
+    settings:
+      base:
+        SWIFT_VERSION: "6.0"
+        GENERATE_INFOPLIST_FILE: YES
+    dependencies:
+      - target: PainelFinanceiro
+schemes:
+  PainelFinanceiro:
+    build:
+      targets:
+        PainelFinanceiro: all
+        PainelFinanceiroTests: [test]
+    test:
+      targets:
+        - PainelFinanceiroTests
