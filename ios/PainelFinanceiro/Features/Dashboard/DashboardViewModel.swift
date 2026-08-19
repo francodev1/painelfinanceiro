@@ -76,6 +76,7 @@ final class DashboardViewModel {
     }
 
     func saveIncome() async {
+        errorMessage = nil
         do {
             try await dashboardRepository.saveIncome(householdId: householdId, month: month, income: income)
         } catch {

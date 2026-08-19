@@ -3,6 +3,7 @@ import Charts
 
 struct DashboardView: View {
     @State private var viewModel: DashboardViewModel
+    @FocusState private var isIncomeFieldFocused: Bool
 
     init(householdId: UUID, transactionRepository: TransactionRepositoring, dashboardRepository: DashboardRepositoring) {
         _viewModel = State(initialValue: DashboardViewModel(
@@ -31,6 +32,7 @@ struct DashboardView: View {
                         set: { viewModel.setIncomeText($0) }
                     ))
                     .keyboardType(.decimalPad)
+                    .focused($isIncomeFieldFocused)
                     .onSubmit { Task { await viewModel.saveIncome() } }
 
                     HStack {
@@ -77,6 +79,17 @@ struct DashboardView: View {
         }
         .background(Color.appPaper)
         .navigationTitle("Visão Geral")
+        .toolbar {
+            ToolbarItemGroup(placement: .keyboard) {
+                Spacer()
+                Button("Concluído") { isIncomeFieldFocused = false }
+            }
+        }
+        .onChange(of: isIncomeFieldFocused) { wasFocused, isFocused in
+            if wasFocused && !isFocused {
+                Task { await viewModel.saveIncome() }
+            }
+        }
         .task { await viewModel.load() }
         .refreshable { await viewModel.load() }
     }
