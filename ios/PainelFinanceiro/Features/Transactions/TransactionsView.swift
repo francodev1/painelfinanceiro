@@ -59,6 +59,18 @@ struct TransactionsView: View {
         .navigationTitle("Lançamentos")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button("Todas") { viewModel.categoryFilter = nil }
+                    Divider()
+                    ForEach(TransactionConstants.categories, id: \.self) { category in
+                        Button(category) { viewModel.categoryFilter = category }
+                    }
+                } label: {
+                    Image(systemName: viewModel.categoryFilter == nil ? "line.3.horizontal.decrease.circle" : "line.3.horizontal.decrease.circle.fill")
+                }
+                .accessibilityLabel("Filtrar por categoria")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
                 Button {
                     editingTransaction = nil
                     showingForm = true
