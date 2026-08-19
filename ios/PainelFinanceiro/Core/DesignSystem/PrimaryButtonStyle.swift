@@ -4,7 +4,7 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(AppTypography.mono(size: 16))
-            .foregroundStyle(Color.appPaper)
+            .foregroundStyle(Color.appOnInk)
             .padding(.vertical, 12)
             .padding(.horizontal, 20)
             .frame(maxWidth: .infinity)

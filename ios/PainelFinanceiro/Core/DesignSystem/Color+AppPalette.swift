@@ -2,6 +2,7 @@ import SwiftUI
 
 extension Color {
     static let appInk = Color("Ink")
+    static let appOnInk = Color("OnInk")
     static let appPaper = Color("Paper")
     static let appPaperDim = Color("PaperDim")
     static let appTextPrimary = Color("TextPrimary")
