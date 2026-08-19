@@ -12,6 +12,20 @@ enum MonthFormat {
         return "\(monthNames[parts[1] - 1]) de \(parts[0])"
     }
 
+    /// Today as a `YYYY-MM-DD` calendar string. Computed in UTC to match this
+    /// spec's convention that dates are pure calendar strings with no timezone
+    /// semantics — the same reason `TransactionFormView` forces a UTC calendar
+    /// on its `DatePicker`.
+    static func today() -> String {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = TimeZone(identifier: "UTC")!
+        let now = Date()
+        let year = calendar.component(.year, from: now)
+        let month = calendar.component(.month, from: now)
+        let day = calendar.component(.day, from: now)
+        return String(format: "%04d-%02d-%02d", year, month, day)
+    }
+
     static func currentMonth() -> String {
         let now = Date()
         let calendar = Calendar(identifier: .gregorian)

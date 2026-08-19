@@ -18,6 +18,15 @@ struct TransactionsView: View {
         _viewModel = State(initialValue: TransactionsViewModel(householdId: householdId, month: MonthFormat.currentMonth(), repository: repository))
     }
 
+    /// Today when the user is browsing the current month, otherwise the 1st of
+    /// the month on screen — "today" would fall outside any other month.
+    /// Compared on `today()`'s own month prefix so the default date is always
+    /// inside the displayed month, even at a UTC month boundary.
+    private var defaultDateForDisplayedMonth: String {
+        let today = MonthFormat.today()
+        return today.hasPrefix("\(viewModel.month)-") ? today : "\(viewModel.month)-01"
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             MonthSwitcher(
@@ -97,7 +106,7 @@ struct TransactionsView: View {
             }
         }
         .sheet(isPresented: $showingForm) {
-            TransactionFormView(repository: repository, householdId: householdId, userId: userId, defaultDate: "\(viewModel.month)-01") {
+            TransactionFormView(repository: repository, householdId: householdId, userId: userId, defaultDate: defaultDateForDisplayedMonth) {
                 Task { await viewModel.load() }
             }
         }

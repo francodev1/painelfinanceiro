@@ -62,7 +62,7 @@ struct MainTabView: View {
         }
         .tint(Color.appInk)
         .sheet(isPresented: $showAddSheet) {
-            TransactionFormView(repository: transactionRepository, householdId: householdId, userId: userId, defaultDate: "\(MonthFormat.currentMonth())-01") {
+            TransactionFormView(repository: transactionRepository, householdId: householdId, userId: userId, defaultDate: MonthFormat.today()) {
                 transactionsRefreshToken = UUID()
             }
         }
