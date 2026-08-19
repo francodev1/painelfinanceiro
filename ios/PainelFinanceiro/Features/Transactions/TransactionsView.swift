@@ -1,0 +1,82 @@
+import SwiftUI
+
+struct TransactionsView: View {
+    @State private var viewModel: TransactionsViewModel
+    @State private var showingForm = false
+    @State private var editingTransaction: Transaction?
+    let repository: TransactionRepositoring
+    let householdId: UUID
+    let userId: UUID
+
+    init(householdId: UUID, userId: UUID, repository: TransactionRepositoring) {
+        self.householdId = householdId
+        self.userId = userId
+        self.repository = repository
+        _viewModel = State(initialValue: TransactionsViewModel(householdId: householdId, month: MonthFormat.currentMonth(), repository: repository))
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            MonthSwitcher(
+                month: viewModel.month,
+                onPrevious: { Task { await viewModel.goToPreviousMonth() } },
+                onNext: { Task { await viewModel.goToNextMonth() } }
+            )
+            .padding(16)
+
+            List {
+                ForEach(viewModel.filteredTransactions) { transaction in
+                    Button {
+                        editingTransaction = transaction
+                    } label: {
+                        HStack {
+                            VStack(alignment: .leading) {
+                                Text(transaction.description).foregroundStyle(Color.appTextPrimary)
+                                Text(transaction.category).font(.caption).foregroundStyle(Color.appTextDim)
+                            }
+                            Spacer()
+                            Text(transaction.value, format: .currency(code: "BRL"))
+                                .font(AppTypography.mono(.body))
+                                .foregroundStyle(transaction.paid ? Color.appOK : Color.appTextPrimary)
+                        }
+                    }
+                    .swipeActions {
+                        Button("Excluir", role: .destructive) {
+                            Task { await viewModel.delete(transaction) }
+                        }
+                        Button(transaction.paid ? "Marcar não pago" : "Marcar pago") {
+                            Task { await viewModel.togglePaid(transaction) }
+                        }
+                        .tint(Color.appOK)
+                    }
+                }
+            }
+            .listStyle(.plain)
+            .searchable(text: $viewModel.searchText, prompt: "Buscar lançamento")
+            .refreshable { await viewModel.load() }
+        }
+        .background(Color.appPaper)
+        .navigationTitle("Lançamentos")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button {
+                    editingTransaction = nil
+                    showingForm = true
+                } label: {
+                    Image(systemName: "plus")
+                }
+            }
+        }
+        .sheet(isPresented: $showingForm) {
+            TransactionFormView(repository: repository, householdId: householdId, userId: userId, defaultDate: "\(viewModel.month)-01") {
+                Task { await viewModel.load() }
+            }
+        }
+        .sheet(item: $editingTransaction) { transaction in
+            TransactionFormView(repository: repository, householdId: householdId, userId: userId, editing: transaction, defaultDate: transaction.date) {
+                Task { await viewModel.load() }
+            }
+        }
+        .task { await viewModel.load() }
+    }
+}
