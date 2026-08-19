@@ -7,10 +7,13 @@ struct TransactionsView: View {
     let repository: TransactionRepositoring
     let householdId: UUID
     let userId: UUID
+    /// Changes whenever a transaction is created from the "+" tab, so this screen reloads.
+    let refreshToken: UUID
 
-    init(householdId: UUID, userId: UUID, repository: TransactionRepositoring) {
+    init(householdId: UUID, userId: UUID, refreshToken: UUID, repository: TransactionRepositoring) {
         self.householdId = householdId
         self.userId = userId
+        self.refreshToken = refreshToken
         self.repository = repository
         _viewModel = State(initialValue: TransactionsViewModel(householdId: householdId, month: MonthFormat.currentMonth(), repository: repository))
     }
@@ -103,6 +106,6 @@ struct TransactionsView: View {
                 Task { await viewModel.load() }
             }
         }
-        .task { await viewModel.load() }
+        .task(id: refreshToken) { await viewModel.load() }
     }
 }

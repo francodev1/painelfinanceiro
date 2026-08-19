@@ -4,8 +4,11 @@ import Charts
 struct DashboardView: View {
     @State private var viewModel: DashboardViewModel
     @FocusState private var isIncomeFieldFocused: Bool
+    /// Changes whenever a transaction is created from the "+" tab, so this screen reloads.
+    let refreshToken: UUID
 
-    init(householdId: UUID, transactionRepository: TransactionRepositoring, dashboardRepository: DashboardRepositoring) {
+    init(householdId: UUID, refreshToken: UUID, transactionRepository: TransactionRepositoring, dashboardRepository: DashboardRepositoring) {
+        self.refreshToken = refreshToken
         _viewModel = State(initialValue: DashboardViewModel(
             householdId: householdId,
             month: MonthFormat.currentMonth(),
@@ -105,7 +108,7 @@ struct DashboardView: View {
                 Task { await viewModel.saveIncome() }
             }
         }
-        .task { await viewModel.load() }
+        .task(id: refreshToken) { await viewModel.load() }
         .refreshable { await viewModel.load() }
     }
 

@@ -6,6 +6,9 @@ struct MainTabView: View {
     let userId: UUID
     @State private var selection: TabSelection = .dashboard
     @State private var showAddSheet = false
+    /// Regenerated after the "+" tab saves a transaction, forcing the Dashboard
+    /// and Transactions tabs to reload rather than showing stale data.
+    @State private var transactionsRefreshToken = UUID()
     private let transactionRepository: TransactionRepositoring = LiveTransactionRepository()
     private let dashboardRepository: DashboardRepositoring = LiveDashboardRepository()
 
@@ -21,13 +24,13 @@ struct MainTabView: View {
             }
         )) {
             NavigationStack {
-                DashboardView(householdId: householdId, transactionRepository: transactionRepository, dashboardRepository: dashboardRepository)
+                DashboardView(householdId: householdId, refreshToken: transactionsRefreshToken, transactionRepository: transactionRepository, dashboardRepository: dashboardRepository)
             }
             .tabItem { Label("Visão Geral", systemImage: "chart.pie") }
             .tag(TabSelection.dashboard)
 
             NavigationStack {
-                TransactionsView(householdId: householdId, userId: userId, repository: transactionRepository)
+                TransactionsView(householdId: householdId, userId: userId, refreshToken: transactionsRefreshToken, repository: transactionRepository)
             }
             .tabItem { Label("Lançamentos", systemImage: "list.bullet") }
             .tag(TabSelection.transactions)
@@ -59,7 +62,9 @@ struct MainTabView: View {
         }
         .tint(Color.appInk)
         .sheet(isPresented: $showAddSheet) {
-            TransactionFormView(repository: transactionRepository, householdId: householdId, userId: userId, defaultDate: "\(MonthFormat.currentMonth())-01") {}
+            TransactionFormView(repository: transactionRepository, householdId: householdId, userId: userId, defaultDate: "\(MonthFormat.currentMonth())-01") {
+                transactionsRefreshToken = UUID()
+            }
         }
     }
 }
