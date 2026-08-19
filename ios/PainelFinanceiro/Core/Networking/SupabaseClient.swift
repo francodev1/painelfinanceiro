@@ -6,9 +6,15 @@ enum SupabaseConfig {
         let key: String
     }
 
+    // URL(string:) aceita quase qualquer string não-vazia ("https:", "not a
+    // url", "projeto.supabase.co"). Sem checar scheme + host, esquecer o truque
+    // "$()" do Secrets.xcconfig produz a URL literal "https:" — que passaria
+    // batido e faria toda requisição falhar com erro opaco em vez do fatalError.
     static func url(from infoDictionary: [String: Any]?) throws -> URL {
         guard let string = infoDictionary?["SUPABASE_URL"] as? String,
-              let url = URL(string: string) else {
+              let url = URL(string: string),
+              let scheme = url.scheme, scheme == "https",
+              url.host != nil else {
             throw MissingConfigError(key: "SUPABASE_URL")
         }
         return url
