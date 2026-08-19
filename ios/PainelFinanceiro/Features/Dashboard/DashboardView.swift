@@ -23,6 +23,21 @@ struct DashboardView: View {
                     onNext: { Task { await viewModel.goToNextMonth() } }
                 )
 
+                if viewModel.isLoading {
+                    HStack(spacing: 8) {
+                        ProgressView()
+                        Text("Carregando…").font(.caption).foregroundStyle(Color.appTextDim)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                if let errorMessage = viewModel.errorMessage {
+                    Text(errorMessage)
+                        .font(.caption)
+                        .foregroundStyle(Color.appAlert)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Renda do mês")
                         .font(.caption)

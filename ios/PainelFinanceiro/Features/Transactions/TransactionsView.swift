@@ -24,6 +24,15 @@ struct TransactionsView: View {
             )
             .padding(16)
 
+            if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+                    .font(.caption)
+                    .foregroundStyle(Color.appAlert)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 8)
+            }
+
             List {
                 ForEach(viewModel.filteredTransactions) { transaction in
                     Button {
@@ -54,6 +63,11 @@ struct TransactionsView: View {
             .listStyle(.plain)
             .searchable(text: $viewModel.searchText, prompt: "Buscar lançamento")
             .refreshable { await viewModel.load() }
+            .overlay {
+                if viewModel.isLoading && viewModel.transactions.isEmpty {
+                    ProgressView()
+                }
+            }
         }
         .background(Color.appPaper)
         .navigationTitle("Lançamentos")
