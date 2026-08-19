@@ -4,7 +4,7 @@ struct CardContainer: ViewModifier {
     func body(content: Content) -> some View {
         content
             .padding(16)
-            .background(Color.appPaper)
+            .background(Color.appSurface)
             .overlay(
                 RoundedRectangle(cornerRadius: 16, style: .continuous)
                     .stroke(Color.appLine, lineWidth: 1)

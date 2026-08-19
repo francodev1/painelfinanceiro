@@ -5,7 +5,7 @@ import UIKit
 final class AppPaletteTests: XCTestCase {
     func test_allColorSetsResolveInAppBundle() {
         let names = [
-            "Ink", "OnInk", "Paper", "PaperDim", "TextPrimary", "TextDim", "Line",
+            "Ink", "OnInk", "Paper", "PaperDim", "Surface", "TextPrimary", "TextDim", "Line",
             "OK", "OKBackground", "Alert", "AlertBackground", "Gold", "GoldBackground",
         ]
         for name in names {

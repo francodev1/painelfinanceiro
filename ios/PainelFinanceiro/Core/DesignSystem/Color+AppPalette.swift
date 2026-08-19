@@ -5,6 +5,7 @@ extension Color {
     static let appOnInk = Color("OnInk")
     static let appPaper = Color("Paper")
     static let appPaperDim = Color("PaperDim")
+    static let appSurface = Color("Surface")
     static let appTextPrimary = Color("TextPrimary")
     static let appTextDim = Color("TextDim")
     static let appLine = Color("Line")
