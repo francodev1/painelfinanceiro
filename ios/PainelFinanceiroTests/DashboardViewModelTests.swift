@@ -47,6 +47,30 @@ final class DashboardViewModelTests: XCTestCase {
         XCTAssertFalse(transactionMock.fetchCalls.isEmpty)
     }
 
+    func test_goToNextMonth_whenLoadFails_rollsMonthBack() async {
+        let transactionMock = TransactionRepositoryMock()
+        transactionMock.fetchError = StubError(errorDescription: "network error")
+        let dashboardMock = DashboardRepositoryMock()
+        let viewModel = DashboardViewModel(householdId: UUID(), month: "2026-08", transactionRepository: transactionMock, dashboardRepository: dashboardMock)
+
+        await viewModel.goToNextMonth()
+
+        XCTAssertEqual(viewModel.month, "2026-08")
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_goToPreviousMonth_whenLoadFails_rollsMonthBack() async {
+        let transactionMock = TransactionRepositoryMock()
+        transactionMock.fetchError = StubError(errorDescription: "network error")
+        let dashboardMock = DashboardRepositoryMock()
+        let viewModel = DashboardViewModel(householdId: UUID(), month: "2026-08", transactionRepository: transactionMock, dashboardRepository: dashboardMock)
+
+        await viewModel.goToPreviousMonth()
+
+        XCTAssertEqual(viewModel.month, "2026-08")
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
     func test_load_whenLaterCallFails_leavesPreviousStateUnchanged() async {
         let transactionMock = TransactionRepositoryMock()
         transactionMock.transactionsToReturn = [makeTransaction(date: "2026-08-05", category: "Alimentação", value: 100)]

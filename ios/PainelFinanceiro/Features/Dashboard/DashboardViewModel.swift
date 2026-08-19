@@ -36,13 +36,22 @@ final class DashboardViewModel {
     }
 
     func goToPreviousMonth() async {
-        month = DashboardAggregator.shiftMonth(month, by: -1)
-        await load()
+        await go(by: -1)
     }
 
     func goToNextMonth() async {
-        month = DashboardAggregator.shiftMonth(month, by: 1)
+        await go(by: 1)
+    }
+
+    /// Rolls the header back to the previous month when the load fails, so the
+    /// month label never claims a month whose data was never fetched.
+    private func go(by offset: Int) async {
+        let previousMonth = month
+        month = DashboardAggregator.shiftMonth(month, by: offset)
         await load()
+        if errorMessage != nil {
+            month = previousMonth
+        }
     }
 
     func load() async {

@@ -41,6 +41,27 @@ final class TransactionsViewModelTests: XCTestCase {
         XCTAssertEqual(viewModel.filteredTransactions.map(\.description), ["Aluguel"])
     }
 
+    func test_goToNextMonth_whenLoadFails_rollsMonthBack() async {
+        let mock = TransactionRepositoryMock()
+        mock.fetchError = StubError(errorDescription: "network error")
+        let viewModel = TransactionsViewModel(householdId: UUID(), month: "2026-08", repository: mock)
+
+        await viewModel.goToNextMonth()
+
+        XCTAssertEqual(viewModel.month, "2026-08")
+        XCTAssertNotNil(viewModel.errorMessage)
+    }
+
+    func test_goToPreviousMonth_whenLoadSucceeds_keepsNewMonth() async {
+        let mock = TransactionRepositoryMock()
+        let viewModel = TransactionsViewModel(householdId: UUID(), month: "2026-08", repository: mock)
+
+        await viewModel.goToPreviousMonth()
+
+        XCTAssertEqual(viewModel.month, "2026-07")
+        XCTAssertNil(viewModel.errorMessage)
+    }
+
     func test_togglePaid_callsSetPaidAndReloads() async {
         let mock = TransactionRepositoryMock()
         let transaction = makeTransaction(description: "Mercado", category: "Alimentação")
