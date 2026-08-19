@@ -36,7 +36,7 @@ struct RootView: View {
                     )
                 }
             case .main:
-                MainPlaceholderView(authState: authState)
+                MainTabView(authState: authState)
             }
         }
         .task(id: authState.currentUser) {
