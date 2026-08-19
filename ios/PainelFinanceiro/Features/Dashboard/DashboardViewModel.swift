@@ -54,7 +54,6 @@ final class DashboardViewModel {
         let rangeStartMonth = DashboardAggregator.shiftMonth(currentMonth, by: -5)
         do {
             let fetchedIncome = try await dashboardRepository.fetchIncome(householdId: householdId, month: currentMonth)
-            incomeText = fetchedIncome > 0 ? String(fetchedIncome) : ""
 
             let monthTransactions = try await transactionRepository.fetchTransactions(
                 householdId: householdId, from: "\(currentMonth)-01", to: "\(nextMonth)-01"
@@ -62,10 +61,15 @@ final class DashboardViewModel {
             let rangeTransactions = try await transactionRepository.fetchTransactions(
                 householdId: householdId, from: "\(rangeStartMonth)-01", to: "\(nextMonth)-01"
             )
-            summary = DashboardAggregator.compute(monthTransactions: monthTransactions, rangeTransactions: rangeTransactions, month: currentMonth)
+            let fetchedSummary = DashboardAggregator.compute(monthTransactions: monthTransactions, rangeTransactions: rangeTransactions, month: currentMonth)
 
-            totalInvoices = try await dashboardRepository.fetchTotalCardInvoices(householdId: householdId)
-            totalDebts = try await dashboardRepository.fetchTotalDebts(householdId: householdId)
+            let fetchedTotalInvoices = try await dashboardRepository.fetchTotalCardInvoices(householdId: householdId)
+            let fetchedTotalDebts = try await dashboardRepository.fetchTotalDebts(householdId: householdId)
+
+            incomeText = fetchedIncome > 0 ? String(fetchedIncome) : ""
+            summary = fetchedSummary
+            totalInvoices = fetchedTotalInvoices
+            totalDebts = fetchedTotalDebts
         } catch {
             errorMessage = AuthErrorMapper.message(for: error)
         }

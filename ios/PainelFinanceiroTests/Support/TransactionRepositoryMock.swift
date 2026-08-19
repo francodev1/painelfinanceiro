@@ -4,6 +4,7 @@ import Foundation
 final class TransactionRepositoryMock: TransactionRepositoring, @unchecked Sendable {
     private(set) var fetchCalls: [(from: String, to: String)] = []
     var transactionsToReturn: [Transaction] = []
+    var fetchError: Error?
     var createError: Error?
     private(set) var createCalls: [(date: String, description: String, category: String, paymentMethod: String, type: TransactionType, value: Double)] = []
     var stubbedCreatedTransaction: Transaction?
@@ -13,6 +14,7 @@ final class TransactionRepositoryMock: TransactionRepositoring, @unchecked Senda
 
     func fetchTransactions(householdId: UUID, from: String, to: String) async throws -> [Transaction] {
         fetchCalls.append((from, to))
+        if let fetchError { throw fetchError }
         return transactionsToReturn
     }
 

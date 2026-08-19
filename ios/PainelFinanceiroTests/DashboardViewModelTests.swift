@@ -36,6 +36,47 @@ final class DashboardViewModelTests: XCTestCase {
         XCTAssertFalse(transactionMock.fetchCalls.isEmpty)
     }
 
+    func test_goToNextMonth_updatesMonthAndReloads() async {
+        let transactionMock = TransactionRepositoryMock()
+        let dashboardMock = DashboardRepositoryMock()
+        let viewModel = DashboardViewModel(householdId: UUID(), month: "2026-08", transactionRepository: transactionMock, dashboardRepository: dashboardMock)
+
+        await viewModel.goToNextMonth()
+
+        XCTAssertEqual(viewModel.month, "2026-09")
+        XCTAssertFalse(transactionMock.fetchCalls.isEmpty)
+    }
+
+    func test_load_whenLaterCallFails_leavesPreviousStateUnchanged() async {
+        let transactionMock = TransactionRepositoryMock()
+        transactionMock.transactionsToReturn = [makeTransaction(date: "2026-08-05", category: "Alimentação", value: 100)]
+        let dashboardMock = DashboardRepositoryMock()
+        dashboardMock.incomeToReturn = 5000
+        dashboardMock.totalCardInvoicesToReturn = 300
+        dashboardMock.totalDebtsToReturn = 1200
+
+        let viewModel = DashboardViewModel(householdId: UUID(), month: "2026-08", transactionRepository: transactionMock, dashboardRepository: dashboardMock)
+        await viewModel.load()
+
+        let previousIncomeText = viewModel.incomeText
+        let previousSummary = viewModel.summary
+        let previousTotalInvoices = viewModel.totalInvoices
+        let previousTotalDebts = viewModel.totalDebts
+
+        // Simulate moving to a new month where income/transactions succeed but a later call fails.
+        dashboardMock.incomeToReturn = 9000
+        transactionMock.transactionsToReturn = [makeTransaction(date: "2026-09-05", category: "Lazer", value: 50)]
+        transactionMock.fetchError = StubError(errorDescription: "network error")
+
+        await viewModel.load()
+
+        XCTAssertNotNil(viewModel.errorMessage)
+        XCTAssertEqual(viewModel.incomeText, previousIncomeText)
+        XCTAssertEqual(viewModel.summary.totalSpent, previousSummary.totalSpent)
+        XCTAssertEqual(viewModel.totalInvoices, previousTotalInvoices)
+        XCTAssertEqual(viewModel.totalDebts, previousTotalDebts)
+    }
+
     func test_saveIncome_callsRepositoryWithParsedValue() async {
         let transactionMock = TransactionRepositoryMock()
         let dashboardMock = DashboardRepositoryMock()
