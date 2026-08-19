@@ -22,6 +22,9 @@ struct SignUpView: View {
             if let errorMessage = viewModel.errorMessage {
                 Text(errorMessage).foregroundStyle(.red)
             }
+            if let infoMessage = viewModel.infoMessage {
+                Text(infoMessage).foregroundStyle(.blue)
+            }
             Button {
                 Task { await viewModel.signUp() }
             } label: {

@@ -30,8 +30,11 @@ final class LiveAuthService: AuthServicing {
         try await client.auth.signIn(email: email, password: password)
     }
 
-    func signUp(email: String, password: String) async throws {
-        try await client.auth.signUp(email: email, password: password)
+    func signUp(email: String, password: String) async throws -> Bool {
+        // AuthResponse é um enum .session(Session) / .user(User); `session` é
+        // nil quando o projeto tem confirmação de e-mail ligada.
+        let response = try await client.auth.signUp(email: email, password: password)
+        return response.session != nil
     }
 
     func signOut() async throws {

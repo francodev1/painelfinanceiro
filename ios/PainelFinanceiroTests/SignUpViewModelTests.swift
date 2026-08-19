@@ -13,8 +13,28 @@ final class SignUpViewModelTests: XCTestCase {
         await viewModel.signUp()
 
         XCTAssertNil(viewModel.errorMessage)
+        XCTAssertNil(viewModel.infoMessage)
+        XCTAssertFalse(viewModel.confirmationPending)
         XCTAssertEqual(mock.signUpCalls.first?.email, "a@b.com")
         XCTAssertEqual(mock.signUpCalls.first?.password, "secret123")
+    }
+
+    func test_signUp_withoutSession_setsConfirmationInfoMessage() async {
+        let mock = AuthServiceMock()
+        mock.signUpReturnsSession = false
+        let viewModel = SignUpViewModel(authService: mock)
+        viewModel.email = "a@b.com"
+        viewModel.password = "secret123"
+        viewModel.confirmPassword = "secret123"
+
+        await viewModel.signUp()
+
+        XCTAssertTrue(viewModel.confirmationPending)
+        XCTAssertEqual(
+            viewModel.infoMessage,
+            "Enviamos um e-mail de confirmação. Verifique sua caixa de entrada para ativar sua conta."
+        )
+        XCTAssertNil(viewModel.errorMessage)
     }
 
     func test_signUp_mismatchedPasswords_doesNotCallServiceAndSetsError() async {
