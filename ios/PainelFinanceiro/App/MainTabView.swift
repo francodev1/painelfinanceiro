@@ -42,6 +42,13 @@ struct MainTabView: View {
 
             NavigationStack {
                 PlaceholderScreen(title: "Perfil", systemImage: "person.circle")
+                    .toolbar {
+                        ToolbarItem(placement: .topBarTrailing) {
+                            Button("Sair") {
+                                Task { try? await authState.signOut() }
+                            }
+                        }
+                    }
             }
             .tabItem { Label("Perfil", systemImage: "person.circle") }
             .tag(TabSelection.profile)
