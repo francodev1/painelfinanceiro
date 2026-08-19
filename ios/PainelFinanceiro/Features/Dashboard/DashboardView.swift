@@ -1,0 +1,94 @@
+import SwiftUI
+import Charts
+
+struct DashboardView: View {
+    @State private var viewModel: DashboardViewModel
+
+    init(householdId: UUID, transactionRepository: TransactionRepositoring, dashboardRepository: DashboardRepositoring) {
+        _viewModel = State(initialValue: DashboardViewModel(
+            householdId: householdId,
+            month: MonthFormat.currentMonth(),
+            transactionRepository: transactionRepository,
+            dashboardRepository: dashboardRepository
+        ))
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                MonthSwitcher(
+                    month: viewModel.month,
+                    onPrevious: { Task { await viewModel.goToPreviousMonth() } },
+                    onNext: { Task { await viewModel.goToNextMonth() } }
+                )
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Renda do mês")
+                        .font(.caption)
+                        .foregroundStyle(Color.appOnInk.opacity(0.8))
+                    TextField("0", text: Binding(
+                        get: { viewModel.incomeText },
+                        set: { viewModel.setIncomeText($0) }
+                    ))
+                    .keyboardType(.decimalPad)
+                    .onSubmit { Task { await viewModel.saveIncome() } }
+
+                    HStack {
+                        Text("Saldo do mês").font(.caption)
+                        Spacer()
+                        Text(viewModel.balance, format: .currency(code: "BRL"))
+                            .font(AppTypography.mono(.headline))
+                    }
+                }
+                .padding(16)
+                .background(Color.appInk)
+                .foregroundStyle(Color.appOnInk)
+                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+
+                LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+                    statCard(title: "Gastos do mês", value: viewModel.summary.totalSpent)
+                    statCard(title: "Faturas de cartão", value: viewModel.totalInvoices)
+                    statCard(title: "Total em dívidas", value: viewModel.totalDebts)
+                }
+
+                if !viewModel.summary.byCategory.isEmpty {
+                    VStack(alignment: .leading) {
+                        Text("Gastos por categoria").font(AppTypography.serif(size: 16))
+                        Chart(Array(viewModel.summary.byCategory.enumerated()), id: \.offset) { index, item in
+                            SectorMark(angle: .value("Valor", item.value))
+                                .foregroundStyle(CategoryColors.color(at: index))
+                        }
+                        .frame(height: 180)
+                    }
+                    .modifier(CardContainer())
+                }
+
+                VStack(alignment: .leading) {
+                    Text("Últimos 6 meses").font(AppTypography.serif(size: 16))
+                    Chart(viewModel.summary.last6, id: \.month) { item in
+                        BarMark(x: .value("Mês", MonthFormat.label(for: item.month)), y: .value("Total", item.value))
+                            .foregroundStyle(Color.appInk)
+                    }
+                    .frame(height: 160)
+                }
+                .modifier(CardContainer())
+            }
+            .padding(16)
+        }
+        .background(Color.appPaper)
+        .navigationTitle("Visão Geral")
+        .task { await viewModel.load() }
+        .refreshable { await viewModel.load() }
+    }
+
+    private func statCard(title: String, value: Double) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.caption).foregroundStyle(Color.appTextDim)
+            Text(value, format: .currency(code: "BRL"))
+                .font(AppTypography.mono(.title3))
+                .foregroundStyle(Color.appTextPrimary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .modifier(CardContainer())
+    }
+}
