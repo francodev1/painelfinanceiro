@@ -20,6 +20,12 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## iOS app
+
+There is also a native iOS app (Swift + SwiftUI) in `ios/`, backed by the
+same Supabase project. See [`ios/README.md`](ios/README.md) for setup
+(XcodeGen, `Secrets.xcconfig`), build and test instructions.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
