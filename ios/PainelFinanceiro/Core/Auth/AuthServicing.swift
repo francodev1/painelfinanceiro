@@ -1,4 +1,7 @@
-protocol AuthServicing {
+// Sendable no protocolo (em vez de `nonisolated(unsafe)` repetido em cada
+// call site) porque as implementações vivas só guardam um `let` de tipo
+// Sendable e expõem apenas métodos async + um AsyncStream de valor Sendable.
+protocol AuthServicing: Sendable {
     var userChanges: AsyncStream<AuthUser?> { get }
     func currentUser() async -> AuthUser?
     func signIn(email: String, password: String) async throws

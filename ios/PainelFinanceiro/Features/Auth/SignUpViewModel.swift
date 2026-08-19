@@ -14,7 +14,7 @@ final class SignUpViewModel {
     /// Mensagem neutra (não é erro) exibida quando `confirmationPending`.
     private(set) var infoMessage: String?
 
-    private nonisolated(unsafe) let authService: AuthServicing
+    private let authService: AuthServicing
 
     init(authService: AuthServicing) {
         self.authService = authService

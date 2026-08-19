@@ -1,7 +1,9 @@
 import Foundation
 import Supabase
 
-protocol HouseholdRepositoring {
+// Sendable pelo mesmo motivo de AuthServicing: evita `nonisolated(unsafe)`
+// espalhado por cada ViewModel/View que injeta o repositório.
+protocol HouseholdRepositoring: Sendable {
     func fetchMembership(userID: UUID) async throws -> HouseholdMember?
     func createOwnHousehold(name: String, ownerID: UUID) async throws -> Household
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 struct RootView: View {
     let authService: AuthServicing
-    nonisolated(unsafe) let householdRepository: HouseholdRepositoring
+    let householdRepository: HouseholdRepositoring
     @Environment(AuthState.self) private var authState
     @State private var householdStatus: HouseholdStatus = .unknown
     @State private var showSignUp = false

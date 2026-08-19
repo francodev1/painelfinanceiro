@@ -4,7 +4,7 @@ import Observation
 @Observable
 final class AuthState {
     private(set) var currentUser: AuthUser?
-    private nonisolated(unsafe) let authService: AuthServicing
+    private let authService: AuthServicing
     private var observationTask: Task<Void, Never>?
 
     var isAuthenticated: Bool { currentUser != nil }

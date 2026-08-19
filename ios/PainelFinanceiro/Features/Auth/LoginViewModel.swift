@@ -8,7 +8,7 @@ final class LoginViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
-    private nonisolated(unsafe) let authService: AuthServicing
+    private let authService: AuthServicing
 
     init(authService: AuthServicing) {
         self.authService = authService

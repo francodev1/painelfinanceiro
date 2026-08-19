@@ -8,7 +8,7 @@ final class CreateHouseholdViewModel {
     private(set) var isLoading = false
     private(set) var errorMessage: String?
 
-    private nonisolated(unsafe) let repository: HouseholdRepositoring
+    private let repository: HouseholdRepositoring
     private let ownerID: UUID
 
     init(repository: HouseholdRepositoring, ownerID: UUID) {
