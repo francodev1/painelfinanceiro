@@ -3,7 +3,7 @@ import SwiftUI
 struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(AppTypography.mono(size: 16))
+            .font(AppTypography.mono(.body))
             .foregroundStyle(Color.appOnInk)
             .padding(.vertical, 12)
             .padding(.horizontal, 20)
