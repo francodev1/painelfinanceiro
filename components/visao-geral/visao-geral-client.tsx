@@ -34,7 +34,8 @@ export function VisaoGeralClient({
 }: Props) {
   const router = useRouter();
   const [incomeInput, setIncomeInput] = useState(String(income || ""));
-  const saldo = income - totalSpent;
+  const totalOutflow = totalSpent + totalInvoices;
+  const saldo = income - totalOutflow;
 
   const saveIncome = async () => {
     const value = Number(incomeInput) || 0;
@@ -75,7 +76,7 @@ export function VisaoGeralClient({
             </label>
           </div>
           <div className="flex-1 min-w-[220px]">
-            <SaldoGauge income={income} spent={totalSpent} />
+            <SaldoGauge income={income} spent={totalOutflow} />
           </div>
           <div className="text-right">
             <div className="text-xs uppercase tracking-wide" style={{ opacity: 0.7 }}>
